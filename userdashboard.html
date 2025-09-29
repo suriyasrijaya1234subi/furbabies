@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>User Dashboard — Furbabies</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .dashboard-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; }
+  .dashboard-header h2 { margin:0; color:var(--primary); }
+  .stats { display:flex; gap:1rem; margin-bottom:2rem; flex-wrap:wrap; }
+  .stat-card { background:var(--card); padding:1rem; border-radius:10px; flex:1; min-width:150px; text-align:center; border:1px solid rgba(15,23,42,0.06); }
+  .stat-card h3 { margin:0; font-size:1.5rem; color:var(--accent); }
+  .stat-card p { margin:0.3rem 0 0; color:var(--muted); font-weight:600; }
+
+  .section { margin-bottom:2rem; }
+  .section h3 { font-family:"Montserrat", sans-serif; color:var(--primary); margin-bottom:0.8rem; }
+
+  .report-grid, .pet-grid { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); }
+  .report-card, .pet-card { background:var(--card); padding:1rem; border-radius:10px; border:1px solid rgba(15,23,42,0.06); display:flex; flex-direction:column; gap:0.5rem; }
+  .report-card img, .pet-card img { width:100%; height:150px; object-fit:cover; border-radius:8px; }
+
+  .badge { display:inline-block; background:var(--accent); color:white; padding:0.3rem 0.6rem; border-radius:999px; font-size:0.85rem; font-weight:700; margin-right:0.4rem; margin-bottom:0.4rem; }
+
+  .logout { background:#dc2626; color:white; border:none; padding:0.6rem 1rem; border-radius:8px; cursor:pointer; font-weight:600; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="brand"><div class="logo">🐾</div><div>Furbabies</div></div>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="adopt.html">Adopt</a>
+      <a href="rescue.html">Rescue</a>
+      <a href="userdashboard.html">Dashboard</a>
+      <button class="logout" id="logoutBtn">Logout</button>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <div class="dashboard-header">
+    <h2>Welcome, <span id="userName"></span>!</h2>
+    <div>Your Furbabies Journey</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <h3 id="rescueCount">0</h3>
+      <p>Rescues Reported</p>
+    </div>
+    <div class="stat-card">
+      <h3 id="adoptCount">0</h3>
+      <p>Pets Adopted</p>
+    </div>
+    <div class="stat-card">
+      <h3 id="badgesCount">0</h3>
+      <p>Badges Earned</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <h3>Your Rescue Reports</h3>
+    <div id="userReports" class="report-grid"></div>
+  </section>
+
+  <section class="section">
+    <h3>Your Adopted Pets</h3>
+    <div id="userAdopted" class="pet-grid"></div>
+  </section>
+
+  <section class="section">
+    <h3>Badges & Achievements</h3>
+    <div id="badges"></div>
+  </section>
+</main>
+
+<script>
+// Redirect to login if no user
+const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+if(!currentUser){
+  window.location.href = 'login.html';
+}
+
+// Display user name
+document.getElementById('userName').textContent = currentUser.name || currentUser.email;
+
+// Logout
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  localStorage.removeItem('currentUser');
+  window.location.href = 'login.html';
+});
+
+// Containers
+const reportsContainer = document.getElementById('userReports');
+const adoptedContainer = document.getElementById('userAdopted');
+const rescueCountEl = document.getElementById('rescueCount');
+const adoptCountEl = document.getElementById('adoptCount');
+const badgesCountEl = document.getElementById('badgesCount');
+const badgesEl = document.getElementById('badges');
+
+// Helpers
+function getUserReports(){
+  const allReports = JSON.parse(localStorage.getItem('rescueReports') || '[]');
+  // Match reporter email
+  return allReports.filter(r => r.phone === currentUser.email || r.reporter === currentUser.email);
+}
+
+function getUserAdopted(){
+  const allAdopted = JSON.parse(localStorage.getItem('adoptedPets') || '[]');
+  return allAdopted.filter(p => p.adoptedBy === currentUser.email);
+}
+
+// Render rescue reports
+function renderReports() {
+  const reports = getUserReports();
+  reportsContainer.innerHTML = '';
+  if(reports.length === 0){
+    reportsContainer.innerHTML = '<p style="color:var(--muted)">No rescues reported yet.</p>';
+    return;
+  }
+  reports.forEach(report => {
+    const card = document.createElement('div');
+    card.className = 'report-card';
+    card.innerHTML = `
+      <h3>${report.reporter}</h3>
+      <div class="meta">Location: ${report.location}</div>
+      <p>${report.notes}</p>
+      ${report.photo ? `<img src="${report.photo}" alt="Rescue photo">` : ''}
+    `;
+    reportsContainer.appendChild(card);
+  });
+}
+
+// Render adopted pets
+function renderAdopted(){
+  const adopted = getUserAdopted();
+  adoptedContainer.innerHTML = '';
+  if(adopted.length === 0){
+    adoptedContainer.innerHTML = '<p style="color:var(--muted)">No pets adopted yet.</p>';
+    return;
+  }
+  adopted.forEach(pet => {
+    const card = document.createElement('div');
+    card.className = 'pet-card';
+    card.innerHTML = `
+      <img src="${pet.image}" alt="${pet.name}">
+      <strong>${pet.name}</strong>
+      <div>${pet.breed} | ${pet.age} | ${pet.size}</div>
+      <p>${pet.description}</p>
+    `;
+    adoptedContainer.appendChild(card);
+  });
+}
+
+// Stats & badges
+function updateStats(){
+  const reports = getUserReports();
+  const adopted = getUserAdopted();
+  rescueCountEl.textContent = reports.length;
+  adoptCountEl.textContent = adopted.length;
+  badgesCountEl.textContent = reports.length >= 5 ? 3 : (adopted.length > 0 ? 2 : 1);
+}
+
+function renderBadges(){
+  const reports = getUserReports();
+  const adopted = getUserAdopted();
+  badgesEl.innerHTML = '';
+  if(reports.length >= 5){
+    badgesEl.innerHTML += '<span class="badge">Rescue Hero</span>';
+  }
+  if(adopted.length > 0){
+    badgesEl.innerHTML += '<span class="badge">Pet Parent</span>';
+  }
+  if(!badgesEl.innerHTML){
+    badgesEl.innerHTML = '<span class="badge">Newbie</span>';
+  }
+}
+
+// Initial render
+renderReports();
+renderAdopted();
+updateStats();
+renderBadges();
+
+// Auto update when localStorage changes
+window.addEventListener('storage', () => {
+  renderReports();
+  renderAdopted();
+  updateStats();
+  renderBadges();
+});
+</script>
+</body>
+</html>

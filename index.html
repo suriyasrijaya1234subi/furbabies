@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Furbabies — Rescue, Rehabilitate, Rehome</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+/* --- Testimonials Carousel Styling --- */
+.testimonials-area {
+  position: relative;
+  margin-top: 1.5rem;
+}
+.testimonials {
+  display: flex;
+  gap: 20px;
+  overflow-x: hidden; /* hide scrollbar */
+  scroll-behavior: smooth;
+  padding: 1rem 0;
+}
+.testimonial {
+  flex: 0 0 320px;
+  background: #fff;
+  padding: 1.2rem;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  transition: transform 0.3s;
+}
+.testimonial:hover {
+  transform: translateY(-4px);
+}
+.testimonial p {
+  margin: 0 0 0.6rem 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.testimonial div {
+  font-weight: 700;
+  color: #111;
+}
+
+/* arrows */
+.test-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  background: lightskyblue;
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: background 0.3s;
+}
+.test-arrow:hover {
+  background: lightskyblue;
+}
+.test-left { left: -20px; }
+.test-right { right: -20px; }
+</style>
+</head>
+<body>
+  <header class="header" role="banner">
+    <div class="header-inner">
+      <div class="brand" aria-label="Furbabies home">
+        <div class="logo" aria-hidden="true">🐾</div>
+        <div><div style="font-weight:800">Furbabies</div><div style="font-size:12px;color:var(--muted);margin-top:2px">Registered animal welfare</div></div>
+      </div>
+      <nav class="nav" role="navigation" aria-label="Main navigation">
+        <a href="index.html">Home</a><a href="adopt.html">Adopt</a><a href="rescue.html">Rescue</a><a href="login.html">Login</a><a class="btn ghost" href="register.html">Register</a><a class="btn donate" href="donate.html" style="margin-left:6px">Donate</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero container" aria-label="Hero section">
+      <div class="hero-left">
+        <span class="kicker">Community-led • Care-first</span>
+        <h1>We rescue abandoned pets and reunite them with loving homes.</h1>
+        <p>Furbabies is a registered non-profit dedicated to rescuing, rehabilitating and rehoming dogs and cats. We prioritise medical care, temperament assessment and lifelong matches.</p>
+        <div class="hero-ctas"><a class="btn primary" href="adopt.html">Adopt a Pet</a><a class="btn ghost" href="rescue.html">Report a Rescue</a></div>
+        <div class="stats" aria-hidden="true"><div class="stat"><h3>3,200+</h3><div style="color:var(--muted)">Pets rescued</div></div><div class="stat"><h3>1,100+</h3><div style="color:var(--muted)">Adopted this year</div></div><div class="stat"><h3>520</h3><div style="color:var(--muted)">Active volunteers</div></div></div>
+      </div>
+      <div class="hero-media" role="img" aria-label="Happy adopted dog"></div>
+    </section>
+    
+    <section class="section container" aria-label="How you can help">
+      <div class="section-header"><h2>How you can help</h2><p class="lead">Small actions make big differences — donate, foster or volunteer.</p></div>
+      <div class="invite" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-top:1rem">
+        <div class="card feature" style="padding:1rem;border-radius:10px"><h3>Volunteer</h3><p style="color:var(--muted)">Help with rescues, transport and foster care.</p><div style="margin-top:0.8rem"><a class="btn ghost" href="register.html">Sign Up</a></div></div>
+        <div class="card feature" style="padding:1rem;border-radius:10px"><h3>Foster</h3><p style="color:var(--muted)">Provide a temporary home and socialisation.</p><div style="margin-top:0.8rem"><a class="btn ghost" href="foster.html">Apply to Foster</a></div></div>
+      </div>
+    </section>
+
+    <!-- ✅ Updated Testimonials Carousel -->
+    <section class="section container" aria-label="Testimonials">
+      <div class="section-header"><h2>Success stories</h2><p class="lead">Real families. Real matches.</p></div>
+      <div class="testimonials-area">
+        <button class="test-arrow test-left">‹</button>
+        <div class="testimonials">
+          <div class="testimonial"><p>"Bella changed our family — calm, loving, and the vet said her recovery was excellent. Furbabies guided us through everything."</p><div>— Meera K.</div></div>
+          <div class="testimonial"><p>"We fostered for 2 months and finally adopted. The team made the process simple and matched us perfectly."</p><div>— Arjun S.</div></div>
+          <div class="testimonial"><p>"Our rescued cat Snowy is now part of our family. The adoption support was amazing from day one."</p><div>— Priya R.</div></div>
+          <div class="testimonial"><p>"Thanks to Furbabies, Max the indie pup found a forever home. We couldn’t be happier!"</p><div>— Daniel M.</div></div>
+        </div>
+        <button class="test-arrow test-right">›</button>
+      </div>
+    </section>
+
+    <section class="section container" aria-label="Partners & newsletter">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+        <div><h2>Our Partners</h2><div class="partners" style="margin-top:0.6rem"><div class="partner">PetCare</div><div class="partner">VetAid</div><div class="partner">Local Shelter</div></div></div>
+        <div style="min-width:320px"><h2>Stay updated</h2><p class="lead">Sign up for rescue stories and adoption events.</p><form id="newsletter" class="newsletter" aria-label="Subscribe to newsletter"><input class="input" type="email" placeholder="Your email" required /><button class="btn primary" type="submit">Subscribe</button></form><div id="nlmsg" style="margin-top:0.5rem;color:var(--muted)"></div></div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer" role="contentinfo">
+    <div class="footer-inner">
+      <div><div style="font-weight:800;color:white">Furbabies</div><div style="color:#94a3b8;margin-top:6px">Registered animal welfare organisation. Committed to ethical rescue and adoption.</div></div>
+      <div><h4>Contact</h4><div>📍 Chennai, India</div><div>📧 hello@furbabies.org</div><div style="margin-top:8px"><a class="btn ghost" href="aboutus.html">About us</a></div></div>
+    </div>
+    <div class="footer-bottom">© 2025 Furbabies • All rights reserved</div>
+  </footer>
+<script>
+// ✅ Slider Script
+const wrap = document.querySelector('.testimonials');
+const left = document.querySelector('.test-left');
+const right = document.querySelector('.test-right');
+
+function cardWidth() {
+  const card = wrap.querySelector('.testimonial');
+  return card ? card.offsetWidth + 20 : 320;
+}
+left.addEventListener('click', () => wrap.scrollBy({ left: -cardWidth(), behavior: 'smooth' }));
+right.addEventListener('click', () => wrap.scrollBy({ left: cardWidth(), behavior: 'smooth' }));
+</script>
+</body>
+</html>

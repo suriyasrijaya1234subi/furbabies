@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Donate — Furbabies</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .donate-wrap{max-width:980px;margin:2.5rem auto;padding:1rem}
+  .hero {display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap;margin-bottom:1.1rem}
+  .hero .left{flex:1}
+  .kicker{display:inline-block;background:rgba(30,58,138,0.08);color:var(--primary);padding:0.35rem 0.65rem;border-radius:999px;font-weight:700;font-size:0.85rem}
+  .hero h1{font-family:"Montserrat",sans-serif;margin:0.6rem 0 0.4rem;font-size:1.8rem}
+  .hero p{color:var(--muted);margin:0}
+  .donate-grid{display:grid;grid-template-columns:1fr 360px;gap:1rem;align-items:start}
+  .card{background:var(--card);padding:1rem;border-radius:10px;border:1px solid rgba(15,23,42,0.04)}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem}
+  label{font-weight:700;margin-bottom:0.3rem;display:block}
+  .input{padding:0.6rem 0.8rem;border-radius:8px;border:1px solid rgba(15,23,42,0.06);width:100%}
+  textarea.input{min-height:100px;resize:vertical}
+  .preset-amounts{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.6rem}
+  .amount-btn{padding:0.5rem 0.7rem;border-radius:8px;border:1px solid rgba(15,23,42,0.06);background:transparent;cursor:pointer;font-weight:700}
+  .amount-btn.active{background:var(--accent);color:#fff;border-color:transparent}
+  .btn.primary{background:var(--accent);color:#fff;padding:0.65rem 0.9rem;font-weight:800;border-radius:8px;border:none;cursor:pointer}
+  .summary{font-size:0.95rem;color:var(--muted)}
+  .total{font-size:1.25rem;color:var(--primary);font-weight:800;margin-top:0.6rem}
+  .recent-list{display:flex;flex-direction:column;gap:0.6rem;margin-top:0.6rem}
+  .recent-item{display:flex;gap:0.6rem;align-items:center;justify-content:space-between;padding:0.6rem;border-radius:8px;background:#f8fafc;border:1px solid rgba(15,23,42,0.03)}
+  .receipt{margin-top:0.6rem}
+  .muted-small{color:var(--muted);font-size:0.9rem}
+  @media (max-width:900px){.donate-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div class="brand"><div class="logo">🐾</div><div>Furbabies</div></div>
+    <nav class="nav"><a href="index.html">Home</a><a href="adopt.html">Adopt</a><a href="rescue.html">Rescue</a><a href="userdashboard.html">Dashboard</a></nav>
+  </div>
+</header>
+
+<main class="container donate-wrap" role="main">
+  <div class="hero">
+    <div class="left">
+      <span class="kicker">Support</span>
+      <h1>Donate for Pet Care</h1>
+      <p class="lead">Help fund medical care, food and shelter for animals in need. Any contribution — big or small — makes a difference.</p>
+    </div>
+    <div class="right">
+      <div class="card summary">
+        <div><strong>Why donate?</strong></div>
+        <ul style="margin:0.5rem 0 0 1rem;padding:0;color:var(--muted)">
+          <li>Medical treatment & vaccines</li>
+          <li>Food & shelter</li>
+          <li>Rescue operations & transport</li>
+        </ul>
+        <div class="total" id="totalRaised">Total raised: ₹0</div>
+        <div class="muted-small">Recent donations shown below</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="donate-grid">
+    <div class="card">
+      <form id="donateForm" aria-label="Donate form">
+        <div class="form-row">
+          <div>
+            <label for="donorName">Name</label>
+            <input id="donorName" name="donorName" class="input" placeholder="Your name (optional)" />
+          </div>
+          <div>
+            <label for="donorEmail">Email</label>
+            <input id="donorEmail" name="donorEmail" class="input" placeholder="Email (we'll send receipt)" type="email" />
+          </div>
+        </div>
+
+        <div style="margin-top:0.8rem">
+          <label>Amount (INR)</label>
+          <div class="preset-amounts">
+            <button type="button" class="amount-btn" data-amount="100">₹100</button>
+            <button type="button" class="amount-btn" data-amount="250">₹250</button>
+            <button type="button" class="amount-btn" data-amount="500">₹500</button>
+            <button type="button" class="amount-btn" data-amount="1000">₹1000</button>
+            <button type="button" class="amount-btn" data-amount="0">Other</button>
+          </div>
+          <input id="amount" name="amount" class="input" placeholder="Enter amount" inputmode="numeric" />
+        </div>
+
+        <div style="margin-top:0.8rem">
+          <label for="message">Message (optional)</label>
+          <textarea id="message" name="message" class="input" placeholder="Message to the animals or team"></textarea>
+        </div>
+
+        <div style="margin-top:0.8rem;display:flex;gap:0.6rem;align-items:center">
+          <button class="btn primary" type="submit">Donate Now</button>
+          <button id="donateReset" type="button" class="btn ghost">Reset</button>
+        </div>
+
+        <div id="donateResp" style="margin-top:0.8rem"></div>
+      </form>
+
+      <div class="receipt" id="receiptArea"></div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <strong>Recent donations</strong>
+        <div id="recent" class="recent-list"></div>
+        <div style="margin-top:0.6rem">
+          <button id="clearDonations" class="btn ghost" style="width:100%">Clear all (dev)</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script>
+(function(){
+  // helper
+  const formatCurrency = v => '₹' + Number(v || 0).toLocaleString('en-IN');
+
+  // elements
+  const donateForm = document.getElementById('donateForm');
+  const amountInput = document.getElementById('amount');
+  const amountButtons = document.querySelectorAll('.amount-btn');
+  const donateResp = document.getElementById('donateResp');
+  const recentEl = document.getElementById('recent');
+  const totalRaisedEl = document.getElementById('totalRaised');
+  const receiptArea = document.getElementById('receiptArea');
+  const clearDonationsBtn = document.getElementById('clearDonations');
+  const donorNameInput = document.getElementById('donorName');
+  const donorEmailInput = document.getElementById('donorEmail');
+
+  // use logged-in user if available
+  const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+  if(currentUser){
+    donorNameInput.value = currentUser.name || '';
+    donorEmailInput.value = currentUser.email || '';
+  }
+
+  // load donations
+  function loadDonations(){
+    return JSON.parse(localStorage.getItem('donations') || '[]');
+  }
+  function saveDonations(list){
+    localStorage.setItem('donations', JSON.stringify(list));
+    window.dispatchEvent(new Event('donationsUpdated'));
+  }
+
+  // render recent donations & total
+  function renderDonations(){
+    const list = loadDonations().slice().reverse(); // newest first
+    recentEl.innerHTML = '';
+    let total = 0;
+    list.forEach(d => {
+      total += Number(d.amount || 0);
+      const item = document.createElement('div');
+      item.className = 'recent-item';
+      item.innerHTML = `<div>
+          <strong style="display:block">${d.name || 'Anonymous'}</strong>
+          <div class="muted-small">${d.message ? (d.message.length>60? d.message.slice(0,60)+'…' : d.message) : ''}</div>
+          <div class="muted-small">on ${new Date(d.date).toLocaleString()}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:800">${formatCurrency(d.amount)}</div>
+          <div class="muted-small">${d.email || ''}</div>
+        </div>`;
+      recentEl.appendChild(item);
+    });
+    totalRaisedEl.textContent = 'Total raised: ' + formatCurrency(total);
+    if(list.length === 0){
+      recentEl.innerHTML = '<div class="muted-small">No donations yet — be the first!</div>';
+    }
+  }
+
+  renderDonations();
+
+  // preset amount buttons
+  amountButtons.forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      amountButtons.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const v = Number(btn.dataset.amount || 0);
+      amountInput.value = v > 0 ? v : '';
+      if(v === 0) amountInput.focus();
+    });
+  });
+
+  // create and download simple receipt
+  function downloadReceipt(donation){
+    const text = `Furbabies Donation Receipt
+Date: ${new Date(donation.date).toLocaleString()}
+Donor: ${donation.name || 'Anonymous'}
+Email: ${donation.email || ''}
+Amount: ${formatCurrency(donation.amount)}
+Message: ${donation.message || ''}
+Thank you for supporting Furbabies!`;
+    const blob = new Blob([text], {type:'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `furbabies_receipt_${Date.now()}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  // form submit
+  donateForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    donateResp.textContent = '';
+    receiptArea.innerHTML = '';
+
+    const name = donorNameInput.value.trim();
+    const email = donorEmailInput.value.trim();
+    const amount = Number(amountInput.value);
+    const message = document.getElementById('message').value.trim();
+
+    if(!amount || amount <= 0){
+      donateResp.style.color = 'crimson';
+      donateResp.textContent = 'Please enter a valid donation amount.';
+      return;
+    }
+    if(email && !/^\S+@\S+\.\S+$/.test(email)){
+      donateResp.style.color = 'crimson';
+      donateResp.textContent = 'Please enter a valid email (or leave empty).';
+      return;
+    }
+
+    // build donation object
+    const donation = {
+      id: 'don_' + Date.now(),
+      name: name || (currentUser ? currentUser.name : 'Anonymous'),
+      email: email || (currentUser ? currentUser.email : ''),
+      amount: amount,
+      message: message,
+      date: new Date().toISOString()
+    };
+
+    // save
+    const list = loadDonations();
+    list.push(donation);
+    saveDonations(list);
+
+    // positive UI
+    donateResp.style.color = 'green';
+    donateResp.textContent = `Thank you ${donation.name || ''}! Your donation of ${formatCurrency(donation.amount)} has been recorded.`;
+    donateForm.reset();
+    if(currentUser){ donorNameInput.value = currentUser.name; donorEmailInput.value = currentUser.email; }
+    amountButtons.forEach(b => b.classList.remove('active'));
+    renderDonations();
+
+    // show receipt option
+    const receiptBtn = document.createElement('button');
+    receiptBtn.className = 'btn ghost';
+    receiptBtn.textContent = 'Download receipt';
+    receiptBtn.addEventListener('click', ()=> downloadReceipt(donation));
+    receiptArea.appendChild(receiptBtn);
+
+    // dispatch event for other pages to update
+    window.dispatchEvent(new Event('donationsUpdated'));
+  });
+
+  // reset
+  document.getElementById('donateReset').addEventListener('click', () => {
+    donateForm.reset();
+    donateResp.textContent = '';
+    amountButtons.forEach(b => b.classList.remove('active'));
+    if(currentUser){ donorNameInput.value = currentUser.name; donorEmailInput.value = currentUser.email; }
+  });
+
+  // clear all (dev)
+  clearDonationsBtn.addEventListener('click', () => {
+    if(!confirm('Clear all donations? (dev only)')) return;
+    localStorage.removeItem('donations');
+    renderDonations();
+    window.dispatchEvent(new Event('donationsUpdated'));
+  });
+
+  // update when storage changes (other tab)
+  window.addEventListener('storage', (e) => {
+    if(e.key === 'donations') renderDonations();
+  });
+
+})();
+</script>
+
+</body>
+</html>

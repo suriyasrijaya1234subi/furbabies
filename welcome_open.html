@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Furbabies Preloader</title>
+  
+ <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body,html{height:100%;width:100%;font-family:'Poppins',sans-serif;}
+
+    /* Preloader with dark blue bg + floating bubbles */
+    #preloader{
+      position:fixed;inset:0;
+      background:#0f172a;
+      display:flex;flex-direction:column;
+      justify-content:center;align-items:center;
+      overflow:hidden;
+      z-index:10000;transition:opacity 1s ease;
+    }
+
+    /* Floating bubbles */
+    .bubble{
+      position:absolute;
+      bottom:-150px;
+      background:rgba(255,255,255,0.08);
+      border-radius:50%;
+      animation: rise 12s infinite ease-in;
+    }
+    .bubble:nth-child(1){width:120px;height:120px;left:15%;animation-duration:18s;}
+    .bubble:nth-child(2){width:80px;height:80px;left:40%;animation-duration:22s;}
+    .bubble:nth-child(3){width:150px;height:150px;left:70%;animation-duration:25s;}
+    .bubble:nth-child(4){width:100px;height:100px;left:85%;animation-duration:20s;}
+    .bubble:nth-child(5){width:60px;height:60px;left:25%;animation-duration:15s;}
+
+    @keyframes rise{
+      0%{transform:translateY(0) scale(1);}
+      50%{transform:translateY(-50vh) scale(1.2);}
+      100%{transform:translateY(-110vh) scale(1);}
+    }
+
+    /* Paw trail */
+    .paw-trail{display:flex;gap:25px;margin-bottom:30px;z-index:10}
+    .paw-trail span{
+      font-size:42px;opacity:0;
+      transform:translateY(20px) scale(.8);
+      animation:walk 2s infinite;
+    }
+    .paw-trail span:nth-child(1){animation-delay:.1s}
+    .paw-trail span:nth-child(2){animation-delay:.4s}
+    .paw-trail span:nth-child(3){animation-delay:.7s}
+    .paw-trail span:nth-child(4){animation-delay:1s}
+
+    @keyframes walk{
+      0%{opacity:0;transform:translateY(20px) scale(.8)}
+      40%{opacity:1;transform:translateY(0) scale(1)}
+      80%{opacity:.3;transform:translateY(-10px) scale(.9)}
+      100%{opacity:0;transform:translateY(20px) scale(.8)}
+    }
+
+    .paw-logo span {
+    font-size: 2rem;       /* adjust size */
+    color: white;          /* make it white */
+    margin-right: 0.2rem;  /* spacing between paws */
+  }
+
+
+    /* Logo */
+    .logo{text-align:center;color:white;z-index:10}
+    .logo h1{
+      font-size:48px;letter-spacing:3px;font-weight:700;
+      text-shadow: 0 0 20px rgba(255,255,255,0.3);
+      animation:logoPulse 2s ease infinite;
+    }
+    .logo p{
+      font-size:16px;margin-top:8px;color:#cbd5e1;
+      opacity:0;animation:fadeUp 2s ease forwards;
+      animation-delay:1.8s;
+    }
+    @keyframes logoPulse{
+      0%,100%{transform:scale(1);text-shadow:0 0 20px rgba(255,255,255,0.3)}
+      50%{transform:scale(1.05);text-shadow:0 0 35px rgba(255,255,255,0.6)}
+    }
+    @keyframes fadeUp{
+      from{opacity:0;transform:translateY(10px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    #preloader.fade-out{opacity:0;pointer-events:none;}
+
+    /* Admin Welcome */
+    #main{
+      display:none;
+      height:100vh;width:100%;
+      background:#0f172a;
+      display:flex;flex-direction:column;
+      justify-content:center;align-items:center;
+      color:white;
+      position:relative;
+      overflow:hidden;
+    }
+    #main h1{font-size:48px;margin-bottom:10px}
+    #main p{font-size:18px;color:#94a3b8}
+  </style>
+</head>
+<body>
+  <!-- Preloader -->
+  <div id="preloader">
+    <!-- Floating bubbles -->
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+
+    <div class="paw-trail">
+      <span style="color:white;">🐾</span><span style="color:white;">🐾</span><span style="color:white;">🐾</span><span style="color:white;">🐾</span>
+    </div>
+    <div class="logo">
+      <h1>Furbabies</h1>
+      <p>Your Pet’s Digital Companion</p>
+    </div>
+  </div>
+
+
+ <script>
+  window.addEventListener("load", ()=>{
+    // Preloader visible duration (4s)
+    setTimeout(()=>{
+      // Fade-out animation
+      const preloader = document.getElementById("preloader");
+      preloader.classList.add("fade-out");
+
+      // Fade duration 1s apram index.html open
+      setTimeout(()=>{
+        window.location.href = "index.html";
+      }, 1000); // fade duration
+    }, 4000); // preloader full display time
+  });
+</script>
+
+</body>
+</html>

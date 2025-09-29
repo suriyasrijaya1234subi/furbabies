@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Adopt — Furbabies</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  #petModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  #petModal.show {
+    display: flex;
+    opacity: 1;
+  }
+  #petModal .modal-content {
+    background: var(--card);
+    border-radius: 12px;
+    max-width: 500px;
+    width: 90%;
+    padding: 1.5rem;
+    position: relative;
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+  }
+  #petModal.show .modal-content {
+    transform: scale(1);
+  }
+  #petModal button#modalClose {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    font-size: 1.5rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+  .pet {
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .pet:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+  }
+  #adoptBtn {
+    margin-top: 1rem;
+    display: block;
+    width: 100%;
+  }
+
+  
+</style>
+</head>
+<body>
+<header class="header" role="banner">
+  <div class="header-inner">
+    <div class="brand"><div class="logo">🐾</div><div>Furbabies</div></div>
+    <nav class="nav" role="navigation">
+      <a href="index.html">Home</a>
+      <a href="adopt.html">Adopt</a>
+      <a href="rescue.html">Rescue</a>
+      <a href="userdashboard.html">Dashboard</a>
+      <a href="login.html">Login</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container" role="main">
+  <section class="section">
+    <div class="section-header">
+      <h2>Adoptable Pets</h2>
+      <p class="lead">Filter and find the right companion.</p>
+    </div>
+
+    <form id="filters" style="display:flex;gap:0.8rem;margin-top:1rem;flex-wrap:wrap" aria-label="Pet filters">
+      <select id="age" class="input" aria-label="Filter by age">
+        <option value="">Any age</option>
+        <option value="puppy">Puppy/Kitten</option>
+        <option value="adult">Adult</option>
+      </select>
+      <select id="size" class="input" aria-label="Filter by size">
+        <option value="">Any size</option>
+        <option value="small">Small</option>
+        <option value="medium">Medium</option>
+        <option value="large">Large</option>
+      </select>
+      <input id="search" class="input" placeholder="Search by name or breed" aria-label="Search pets" />
+      <button id="clear" class="btn ghost" type="button">Clear</button>
+    </form>
+
+    <div id="petslist" class="pet-grid" style="margin-top:1rem" aria-live="polite"></div>
+  </section>
+</main>
+
+<!-- Modal -->
+<div id="petModal">
+  <div class="modal-content">
+    <button id="modalClose">&times;</button>
+    <img id="modalImage"  alt="" style="width:100%;border-radius:8px;object-fit:cover;margin-bottom:1rem;">
+    <h2 id="modalName" style="margin:0 0 0.5rem;"></h2>
+    <div id="modalMeta" style="color:var(--muted);margin-bottom:0.5rem;"></div>
+    <p id="modalDescription" style="margin:0;"></p>
+    <button id="adoptBtn" class="btn primary">Adopt this Pet</button>
+  </div>
+</div>
+
+<script>
+const petsList = document.getElementById('petslist');
+let pets = JSON.parse(localStorage.getItem('pets') || '[]');
+
+// Modal elements
+const petModal = document.getElementById('petModal');
+const modalClose = document.getElementById('modalClose');
+const modalImage = document.getElementById('modalImage');
+const modalName = document.getElementById('modalName');
+const modalMeta = document.getElementById('modalMeta');
+const modalDescription = document.getElementById('modalDescription');
+const adoptBtn = document.getElementById('adoptBtn');
+
+let selectedPet = null;
+
+function renderPets(filteredPets = pets) {
+  petsList.innerHTML = '';
+  filteredPets.forEach(pet => {
+    const petCard = document.createElement('div');
+    petCard.className = 'pet';
+    petCard.innerHTML = `
+      <img src="${pet.image}" alt="${pet.name}">
+      <div class="info">
+        <strong>${pet.name}</strong>
+        <div class="meta">${pet.breed} | ${pet.age} | ${pet.size}</div>
+        <p>${pet.description}</p>
+      </div>
+    `;
+    // Click to show modal
+    petCard.addEventListener('click', () => {
+      selectedPet = pet;
+      modalImage.src = pet.image;
+      modalName.textContent = pet.name;
+      modalMeta.textContent = `${pet.breed} | ${pet.age} | ${pet.size}`;
+      modalDescription.textContent = pet.description;
+      petModal.classList.add('show');
+    });
+    petsList.appendChild(petCard);
+  });
+}
+
+// Initial render
+renderPets();
+
+// Filters
+const ageFilter = document.getElementById('age');
+const sizeFilter = document.getElementById('size');
+const searchInput = document.getElementById('search');
+const clearBtn = document.getElementById('clear');
+
+function applyFilters() {
+  const age = ageFilter.value;
+  const size = sizeFilter.value;
+  const search = searchInput.value.toLowerCase();
+
+  const filtered = pets.filter(pet => {
+    return (
+      (!age || pet.age === age) &&
+      (!size || pet.size === size) &&
+      (!search || pet.name.toLowerCase().includes(search) || pet.breed.toLowerCase().includes(search))
+    );
+  });
+
+  renderPets(filtered);
+}
+
+ageFilter.addEventListener('change', applyFilters);
+sizeFilter.addEventListener('change', applyFilters);
+searchInput.addEventListener('input', applyFilters);
+clearBtn.addEventListener('click', () => {
+  ageFilter.value = '';
+  sizeFilter.value = '';
+  searchInput.value = '';
+  renderPets();
+});
+
+// Close modal
+modalClose.addEventListener('click', () => {
+  petModal.classList.remove('show');
+});
+petModal.addEventListener('click', e => {
+  if (e.target === petModal) petModal.classList.remove('show');
+});
+
+// ✅ Adopt button logic
+adoptBtn.addEventListener('click', () => {
+  const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+  if (!currentUser) {
+    alert("Please login to adopt a pet.");
+    window.location.href = "login.html";
+    return;
+  }
+
+  if (selectedPet) {
+    let adoptedPets = JSON.parse(localStorage.getItem('adoptedPets') || '[]');
+    adoptedPets.push({
+      ...selectedPet,
+      adoptedBy: currentUser.email
+    });
+    localStorage.setItem('adoptedPets', JSON.stringify(adoptedPets));
+
+    alert(`${selectedPet.name} has been adopted! 🎉`);
+    petModal.classList.remove('show');
+    window.dispatchEvent(new Event('adoptionsUpdated'));
+  }
+});
+
+// Update pets dynamically if localStorage changes
+window.addEventListener('storage', () => {
+  pets = JSON.parse(localStorage.getItem('pets') || '[]');
+  renderPets();
+});
+</script>
+</body>
+</html>

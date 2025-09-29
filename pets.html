@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Adoptation — Furbabies</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  .form-container {
+    display: flex;
+    gap: 2rem;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+  }
+  .form-card {
+    background: var(--card);
+    padding: 1.5rem;
+    border-radius: 10px;
+    border: 1px solid rgba(15,23,42,0.04);
+    flex: 1;
+    min-width: 300px;
+  }
+  .form-card h3 {
+    margin-top: 0;
+    font-family: "Montserrat", sans-serif;
+    color: var(--primary);
+  }
+  .form-card label {
+    display: block;
+    margin: 0.5rem 0 0.25rem;
+    font-weight: 600;
+  }
+  .form-card input, .form-card select, .form-card textarea {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid rgba(15,23,42,0.06);
+    margin-bottom: 1rem;
+    font-size: 0.95rem;
+  }
+  .form-card button {
+    background: var(--accent);
+    color: white;
+    font-weight: 700;
+    border: none;
+    border-radius: 8px;
+    padding: 0.6rem 1rem;
+    cursor: pointer;
+  }
+  .pet-preview {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .pet-item {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    background: var(--bg);
+    padding: 0.5rem;
+    border-radius: 8px;
+    border: 1px solid rgba(15,23,42,0.1);
+  }
+  .pet-item img {
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+  .pet-item div.info {
+    flex: 1;
+  }
+  .pet-item div.actions button {
+    margin-right: 0.5rem;
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .pet-item div.actions button.edit {
+    background: var(--primary);
+    color: white;
+  }
+  .pet-item div.actions button.delete {
+    background: #dc2626;
+    color: white;
+  }
+</style>
+</head>
+<body>
+<header class="header" role="banner">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="logo">🐾</div>
+      <div>Furbabies</div>
+    </div>
+    <nav class="nav" role="navigation">
+      <a href="index.html">Home</a>
+      <a href="adopt.html">Adopt</a>
+      <a href="rescue.html">Rescue</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container" role="main">
+  <section class="section">
+    <div class="section-header">
+      <h2>Manage Adoptable Pets</h2>
+      <p class="lead">Add, edit, or remove pets.</p>
+    </div>
+
+    <div class="form-container">
+      <div class="form-card">
+        <h3>Add / Edit Pet</h3>
+        <form id="petForm">
+          <input type="hidden" id="petIndex">
+          <label for="petName">Pet Name</label>
+          <input type="text" id="petName" name="petName" placeholder="Enter pet name" required>
+
+          <label for="petBreed">Breed</label>
+          <input type="text" id="petBreed" name="petBreed" placeholder="Enter breed" required>
+
+          <label for="petAge">Age</label>
+          <select id="petAge" name="petAge">
+            <option value="puppy">Puppy/Kitten</option>
+            <option value="adult">Adult</option>
+          </select>
+
+          <label for="petSize">Size</label>
+          <select id="petSize" name="petSize">
+            <option value="small">Small</option>
+            <option value="medium">Medium</option>
+            <option value="large">Large</option>
+          </select>
+
+          <label for="petImage">Image URL</label>
+          <input type="url" id="petImage" name="petImage" placeholder="Enter image URL" required>
+
+          <label for="petDescription">Description</label>
+          <textarea id="petDescription" name="petDescription" rows="4" placeholder="Enter description"></textarea>
+
+          <button type="submit">Save Pet</button>
+        </form>
+        <div class="pet-preview" id="petPreview"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const petForm = document.getElementById('petForm');
+const petPreview = document.getElementById('petPreview');
+let pets = JSON.parse(localStorage.getItem('pets') || '[]');
+let editingIndex = null;
+
+function renderPreview() {
+  petPreview.innerHTML = '';
+  pets.forEach((pet, index) => {
+    const item = document.createElement('div');
+    item.className = 'pet-item';
+    item.innerHTML = `
+      <img src="${pet.image}" alt="${pet.name}">
+      <div class="info">
+        <strong>${pet.name}</strong><br>
+        ${pet.breed} | ${pet.age} | ${pet.size}<br>
+        <small>${pet.description}</small>
+      </div>
+      <div class="actions">
+        <button class="edit">Edit</button>
+        <button class="delete">Delete</button>
+      </div>
+    `;
+    // Edit button
+    item.querySelector('.edit').addEventListener('click', () => {
+      editingIndex = index;
+      petForm.petName.value = pet.name;
+      petForm.petBreed.value = pet.breed;
+      petForm.petAge.value = pet.age;
+      petForm.petSize.value = pet.size;
+      petForm.petImage.value = pet.image;
+      petForm.petDescription.value = pet.description;
+    });
+    // Delete button
+    item.querySelector('.delete').addEventListener('click', () => {
+      if (confirm(`Delete ${pet.name}?`)) {
+        pets.splice(index, 1);
+        localStorage.setItem('pets', JSON.stringify(pets));
+        renderPreview();
+      }
+    });
+    petPreview.appendChild(item);
+  });
+}
+
+// Initial render
+renderPreview();
+
+petForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+
+  const petData = {
+    name: petForm.petName.value,
+    breed: petForm.petBreed.value,
+    age: petForm.petAge.value,
+    size: petForm.petSize.value,
+    image: petForm.petImage.value,
+    description: petForm.petDescription.value
+  };
+
+  if (editingIndex !== null) {
+    pets[editingIndex] = petData;
+    editingIndex = null;
+  } else {
+    pets.push(petData);
+  }
+
+  localStorage.setItem('pets', JSON.stringify(pets));
+  renderPreview();
+  petForm.reset();
+});
+</script>
+</body>
+</html>

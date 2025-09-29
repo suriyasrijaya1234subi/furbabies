@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Apply to Foster — Furbabies</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      min-height: 100vh;
+    }
+
+    .form-container {
+      display: flex;
+      width: 100%;
+      height: 100vh;
+    }
+
+    /* Left side banner */
+    .banner {
+      flex: 1;
+      background: linear-gradient(180deg, #0f172a, #1e293b);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 3rem;
+      text-align: center;
+      overflow: hidden;
+    }
+    .banner h2, .banner p {
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .banner h2 {
+      font-size: 2.2rem;
+      margin-bottom: 0.8rem;
+      font-family: monospace;
+      width: 0;
+      border-right: 3px solid #38bdf8; /* typing cursor */
+      animation: typingH2 2.5s steps(16, end) forwards, blink 0.7s step-end infinite;
+    }
+    /* Remove cursor after typing finishes */
+    .banner h2.done {
+      border-right: none;
+    }
+
+    .banner p {
+      font-size: 1.05rem;
+      color: #cbd5e1;
+      margin-top: 0.5rem;
+      max-width: 400px;
+      opacity: 0;
+      animation: fadeIn 1.5s ease forwards;
+      animation-delay: 2.7s;
+    }
+
+    /* Animations */
+    @keyframes typingH2 {
+      from { width: 0 }
+      to { width: 16ch } /* "Foster with Love" */
+    }
+    @keyframes blink {
+      from, to { border-color: transparent }
+      50% { border-color: #38bdf8 }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Right side form */
+    .form-wrapper {
+      flex: 1.2;
+      background: #fff;
+      padding: 3rem 4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.3rem;
+      color: #1e293b;
+      text-align: center;
+    }
+    .subtitle {
+      text-align: center;
+      color: #64748b;
+      margin-bottom: 2rem;
+      font-size: 1rem;
+    }
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    label {
+      font-weight: 600;
+      color: #334155;
+      font-size: 0.9rem;
+    }
+    input, textarea, select {
+      border: none;
+      border-bottom: 2px solid #cbd5e1;
+      padding: 0.6rem 0.2rem;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+      width: 100%;
+      outline: none;
+      background: transparent;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #475569;
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* Button */
+    button {
+      margin-top: 1rem;
+      background: #475569;
+      color: #fff;
+      border: none;
+      padding: 1rem;
+      border-radius: 9999px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, background 0.3s;
+    }
+    button:hover {
+      background: #1e293b;
+      transform: translateY(-2px);
+    }
+
+    /* Back link */
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 1.2rem;
+      font-size: 0.9rem;
+    }
+    .back-link a {
+      color: #475569;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .back-link a:hover { text-decoration: underline; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .form-container {
+        flex-direction: column;
+        height: auto;
+      }
+      .banner { padding: 2rem; }
+      .form-wrapper { padding: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <!-- Left banner -->
+    <div class="banner">
+      <h2 id="bannerTitle">Foster with Love</h2>
+      <p>Provide a temporary home and socialisation for pets.</p>
+    </div>
+
+    <!-- Right form -->
+    <div class="form-wrapper">
+      <h1>Apply to Foster</h1>
+      <p class="subtitle">Join our mission and make a difference 🐶🐱</p>
+
+      <form id="fosterForm">
+        <div>
+          <label for="name">Full Name</label>
+          <input type="text" id="name" placeholder="Enter your full name" required>
+        </div>
+        <div>
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="Enter your email" required>
+        </div>
+        <div>
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" placeholder="Enter your phone number" required>
+        </div>
+        <div>
+          <label for="experience">Fostering Experience</label>
+          <textarea id="experience" placeholder="Tell us about your experience"></textarea>
+        </div>
+        <div>
+          <label for="availability">Availability</label>
+          <select id="availability" required>
+            <option value="">Select</option>
+            <option value="short">Short Term (1-2 weeks)</option>
+            <option value="medium">Medium Term (1-3 months)</option>
+            <option value="long">Long Term (3+ months)</option>
+          </select>
+        </div>
+        <button type="submit">Submit Application</button>
+      </form>
+
+      <div class="back-link">
+        <a href="index.html">← Back to Home</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("fosterForm");
+      const title = document.getElementById("bannerTitle");
+
+      // Remove cursor after typing finishes
+      setTimeout(() => {
+        title.classList.add("done");
+      }, 2700);
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const fosterData = {
+          name: document.getElementById("name").value.trim(),
+          email: document.getElementById("email").value.trim(),
+          phone: document.getElementById("phone").value.trim(),
+          experience: document.getElementById("experience").value.trim(),
+          availability: document.getElementById("availability").value
+        };
+
+        const fosters = JSON.parse(localStorage.getItem("fosterApplications") || "[]");
+        fosters.push(fosterData);
+        localStorage.setItem("fosterApplications", JSON.stringify(fosters));
+
+        alert("✅ Thank you! Your foster application has been submitted.");
+        form.reset();
+      });
+    });
+  </script>
+</body>
+</html>

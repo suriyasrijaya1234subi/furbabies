@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Rescue Reports — Furbabies</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .report-controls { display: flex; gap: 0.6rem; margin-top: 1rem; flex-wrap: wrap; }
+  .report-grid { display: grid; gap: 1rem; margin-top: 1rem; }
+  .report-card { background: var(--card); padding: 1rem; border-radius: 10px; border: 1px solid rgba(15,23,42,0.06); display: flex; flex-direction: column; gap: 0.5rem; }
+  .report-card img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; }
+  .report-card .meta { color: var(--muted); font-size: 0.9rem; }
+  .report-card h3 { margin: 0; font-family: "Montserrat", sans-serif; color: var(--primary); }
+  .input { padding: 0.6rem 0.8rem; border-radius: 8px; border: 1px solid rgba(15,23,42,0.06); font-size: 0.95rem; }
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div class="brand"><div class="logo">🐾</div><div>Furbabies</div></div>
+    <nav class="nav">
+      <a href="index.html">Home</a>
+      <a href="adopt.html">Adopt</a>
+      <a href="rescue.html">Rescue</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="section">
+    <div class="section-header">
+      <h2>Rescue Reports</h2>
+      <p class="lead">View and filter all rescue reports.</p>
+    </div>
+
+    <div class="report-controls">
+      <input id="searchReporter" class="input" placeholder="Search by reporter or location" />
+      <button id="clearSearch" class="btn ghost">Clear</button>
+    </div>
+
+    <div id="reports" class="report-grid"></div>
+  </section>
+</main>
+
+<script>
+const reportsContainer = document.getElementById('reports');
+const searchInput = document.getElementById('searchReporter');
+const clearBtn = document.getElementById('clearSearch');
+
+function getReports() {
+  return JSON.parse(localStorage.getItem('rescueReports') || '[]');
+}
+
+function renderReports(filteredReports = getReports()) {
+  reportsContainer.innerHTML = '';
+  if(filteredReports.length === 0) {
+    reportsContainer.innerHTML = '<p style="color:var(--muted)">No rescue reports found.</p>';
+    return;
+  }
+
+  filteredReports.forEach(report => {
+    const card = document.createElement('div');
+    card.className = 'report-card';
+    card.innerHTML = `
+      <h3>${report.reporter}</h3>
+      <div class="meta">Contact: ${report.phone} | Location: ${report.location}</div>
+      <p>${report.notes}</p>
+      ${report.photo ? `<img src="${report.photo}" alt="Rescue photo">` : ''}
+    `;
+    reportsContainer.appendChild(card);
+  });
+}
+
+// Initial render
+renderReports();
+
+// Search filter
+searchInput.addEventListener('input', () => {
+  const query = searchInput.value.toLowerCase();
+  const filtered = getReports().filter(r =>
+    r.reporter.toLowerCase().includes(query) || r.location.toLowerCase().includes(query)
+  );
+  renderReports(filtered);
+});
+
+// Clear search
+clearBtn.addEventListener('click', () => {
+  searchInput.value = '';
+  renderReports();
+});
+
+// Update dynamically on storage change (other tabs)
+window.addEventListener('storage', () => {
+  renderReports();
+});
+
+// Update dynamically in same tab when a report is added
+window.addEventListener('rescuesUpdated', () => {
+  renderReports();
+});
+</script>
+
+</body>
+</html>
